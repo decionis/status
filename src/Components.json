@@ -1,0 +1,61 @@
+[
+  {
+    "id": "protocol-api",
+    "name": "Protocol API",
+    "description": "Decide, bind, execute and escalate: authorize an action and get its verdict.",
+    "probes": [
+      {
+        "url": "https://api.decionis.com/health",
+        "expect_status": 200
+      }
+    ]
+  },
+  {
+    "id": "policy-distribution",
+    "name": "Policy bundles and key sets",
+    "description": "Signed policy bundles for local decisions, the key sets that verify bundles and grants, and the status lists that say which grants were revoked.",
+    "probes": [
+      {
+        "url": "https://api.decionis.com/.well-known/decionis-policy-bundle-jwks.json",
+        "expect_status": 200
+      },
+      {
+        "url": "https://api.decionis.com/.well-known/decionis-execution-grant-jwks.json",
+        "expect_status": 200
+      }
+    ]
+  },
+  {
+    "id": "dossier-verification",
+    "name": "Dossier verification",
+    "description": "Decision Dossiers, proof packets and public verification.",
+    "probes": [
+      {
+        "url": "https://api.decionis.com/.well-known/decision-dossier-jwks.json",
+        "expect_status": 200
+      }
+    ]
+  },
+  {
+    "id": "workspace",
+    "name": "Workspace",
+    "description": "The console where you review escalations, accept policy and read evidence.",
+    "probes": [
+      {
+        "url": "https://decionis.com/workspace",
+        "expect_status": 200
+      }
+    ]
+  },
+  {
+    "id": "accounts-sign-in",
+    "name": "Accounts sign-in",
+    "description": "Signing in, invitations and API key access.",
+    "probes": [
+      {
+        "url": "https://accounts.decionis.com/health",
+        "expect_status": 200
+      }
+    ]
+  }
+]

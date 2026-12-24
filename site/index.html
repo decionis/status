@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="description" content="Current service status and incident updates for Decionis.">
+  <title>Service status · Decionis</title>
+  <link rel="icon" href="./Mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./StatusPage.css">
+  <script type="module" src="./StatusPage.js"></script>
+</head>
+<body>
+  <header><div class="frame"><a class="brand" href="https://decionis.com"><img src="./Mark.svg" alt="" width="29" height="29">Decionis</a></div></header>
+  <main class="frame">
+    <h1>Service status</h1>
+    <p class="summary" id="summary" role="status" data-state="unknown">Loading current status…</p>
+    <section id="incidents" hidden aria-labelledby="incident-header"><h2 id="incident-header">Incident updates</h2><div id="notices"></div></section>
+    <section aria-labelledby="component-header">
+      <h2 id="component-header">Components</h2>
+      <ul id="components"></ul>
+    </section>
+    <noscript><p>Read the latest timestamped checks in the <a href="./Status.json">status feed</a>.</p></noscript>
+  </main>
+  <footer class="frame"><p>Checks run every minute from New York, Amsterdam and Singapore. All times are UTC.</p><p><a href="./Status.json">Status feed</a></p></footer>
+</body>
+</html>
