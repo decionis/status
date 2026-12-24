@@ -39,8 +39,9 @@ function render() {
     info.append(element('h3', component.name), element('p', component.description));
     const meta = element('div', '', 'meta');
     const incident = incidents.find(entry => entry.components.includes(component.id));
-    const reading = element('span', incident ? incident.state : labels[state], 'reading');
-    reading.dataset.state = incident ? 'incident' : state;
+    const showIncident = incident && state !== 'outage';
+    const reading = element('span', showIncident ? incident.state : labels[state], 'reading');
+    reading.dataset.state = showIncident ? 'incident' : state;
     meta.append(reading);
     if (component.checkedAt) meta.append(timestamp(component.checkedAt));
     row.append(info, meta);
