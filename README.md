@@ -12,4 +12,4 @@ The repository Actions secret `HETRIXTOOLS_MONITOR_TOKEN` needs only the v3 GET 
 
 GitHub can disable scheduled workflows after 60 days of repository inactivity. Verify scheduling during the monthly operator check. HetrixTools Free requires an operator sign-in at least once every 90 days.
 
-The fallback is **Refresh delayed status**. The public repository environment `status-refresh-delay` must have a seven-minute wait timer. To pause automatic publication, disable both workflows.
+The `refresh` job in **Publish status** runs after the site deploys. The public repository environment `status-refresh-delay` must have a seven-minute wait timer. To pause automatic publication, disable **Publish status**.

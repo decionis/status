@@ -7,43 +7,44 @@ on:
   workflow_dispatch:
 
 permissions: {}
-concurrency:
-  group: publish-status
-  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
+  publish:
+    concurrency:
+      group: publish-status-page
+      cancel-in-progress: false
+    uses: ./.github/workflows/PublishPage.yml
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '22'
-      - run: node --test
-      - name: Read current monitor states
-        env:
-          HETRIXTOOLS_MONITOR_TOKEN: ${{ secrets.HETRIXTOOLS_MONITOR_TOKEN }}
-        run: node src/BuildStatus.mjs
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
-        with:
-          path: dist
-          retention-days: 1
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    permissions:
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+    secrets:
+      HETRIXTOOLS_MONITOR_TOKEN: ${{ secrets.HETRIXTOOLS_MONITOR_TOKEN }}
+
+  refresh:
+    needs: publish
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment: status-refresh-delay
+    concurrency:
+      group: delayed-status-refresh
+      cancel-in-progress: true
+    permissions:
+      actions: write
     steps:
-      - id: publish
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - name: Refresh if no newer publication has started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow Status.yml --branch main \
+            --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [[ "$latest" != "$GITHUB_RUN_ID" ]]; then exit 0; fi
+          # Check the observed start time too: a removed environment timer must not cause a tight dispatch loop.
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          if (( $(date +%s) - $(date -d "$started" +%s) < 405 )); then
+            echo 'Check the seven-minute wait timer on status-refresh-delay.'
+            exit 1
+          fi
+          gh workflow run Status.yml --repo "$GITHUB_REPOSITORY" --ref main
