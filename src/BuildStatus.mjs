@@ -1,5 +1,6 @@
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import { componentStates } from './MonitorState.mjs';
+import { statusDocument } from './StatusDocument.mjs';
 
 const readJson = async filename => JSON.parse(await readFile(new URL(filename, import.meta.url), 'utf8'));
 const components = await readJson('./Components.json');
@@ -30,18 +31,10 @@ try {
 }
 const readings = componentStates(components, monitors);
 console.log('Components: ' + readings.map(({ name, state }) => name + ' (' + state + ')').join(', '));
+const snapshot = { publishedAt: new Date().toISOString(), components: readings, incidents };
+const template = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+const { html, json } = statusDocument(template, snapshot);
 const output = new URL('../dist/', import.meta.url);
 await cp(new URL('../site/', import.meta.url), output, { recursive: true });
-await writeFile(new URL('Status.json', output), JSON.stringify({
-  publishedAt: new Date().toISOString(), components: readings, incidents,
-}) + '\n');
-
-// Render the registry even when a client has JavaScript disabled or the live JSON request fails.
-const escapeText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const indexUrl = new URL('../site/index.html', import.meta.url);
-const template = await readFile(indexUrl, 'utf8');
-const fallback = components.map(({ name, description }) =>
-  '<li class="component"><div><h3>' + escapeText(name) + '</h3><p>' + escapeText(description) +
-  '</p></div><div class="meta"><span class="reading" data-state="unknown">Status unavailable</span></div></li>'
-).join('\n');
-await writeFile(new URL('index.html', output), template.replace('<!-- COMPONENTS -->', fallback));
+await writeFile(new URL('Status.json', output), json);
+await writeFile(new URL('index.html', output), html);

@@ -2,7 +2,7 @@
 
 [status.decionis.com](https://status.decionis.com) shows current checks and operator incident updates. HetrixTools probes six production URLs every minute from New York, Amsterdam and Singapore. Two probes cover policy distribution. GitHub Pages serves the status page independently of Decionis production.
 
-The publishing workflow is scheduled every five minutes. If GitHub delays the schedule, a seven-minute GitHub environment timer starts a refresh using a short-lived repository token. Every newer publication replaces the previous timer. Each observation includes its check time and expiry. The page marks observations older than 15 minutes unavailable if a refresh is delayed. A service disruption requires all configured locations to fail for two consecutive minutes. The public feed contains component states and times. Monitor identifiers, contact lists and uptime percentages stay private.
+The publishing workflow is scheduled every five minutes. If GitHub delays the schedule, a seven-minute GitHub environment timer starts a refresh using a short-lived repository token. Every newer publication replaces the previous timer. Each publication writes the same snapshot to the HTML and the public feed, including incident updates, component states, UTC check times and expiries. Without JavaScript, the page shows the last publication with those timestamps. With JavaScript, the page fetches newer snapshots and marks each reading unavailable at its 15-minute expiry, even if a refresh fails. A service disruption requires all configured locations to fail for two consecutive minutes. Monitor identifiers, contact lists and uptime percentages stay private.
 
 ## Operators
 
